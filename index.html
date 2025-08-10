@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vasu Redeem</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+  :root{
+    --bg:#06060a;
+    --muted:#cfcfcf;
+    --accent:#d4af37;
+    --accent-2:#ffd86b;
+    --white:#ffffff;
+  }
+  *{box-sizing:border-box;font-family:Inter,system-ui;}
+  html,body{margin:0;background:var(--bg);color:var(--white);-webkit-font-smoothing:antialiased;}
+  #bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+  .wrap{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .card{
+    max-width:950px;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:24px;
+    background:rgba(255,255,255,0.02);
+    border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,0.7);
+  }
+  @media(max-width:900px){.card{grid-template-columns:1fr;}}
+
+  .hero{text-align:center;padding:20px;}
+  .logo-wrap{width:180px;height:180px;margin:0 auto;border-radius:50%;overflow:hidden;box-shadow:0 0 30px rgba(0,0,0,0.6);}
+  .logo-wrap img{width:100%;height:100%;object-fit:cover;}
+  .title{font-size:24px;font-weight:800;margin-top:10px;}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:15px;}
+
+  .socials{display:flex;justify-content:center;gap:15px;margin-top:15px;}
+  .socials a{
+    font-size:20px;color:var(--white);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:50%;width:45px;height:45px;
+    display:flex;align-items:center;justify-content:center;
+    transition:0.3s;
+  }
+  .socials a:hover{color:var(--accent);border-color:var(--accent);box-shadow:0 0 10px var(--accent);}
+
+  .redeem{padding:20px;background:rgba(255,255,255,0.02);border-radius:10px;}
+  .label{font-weight:700;font-size:16px;}
+  .desc{color:var(--muted);font-size:13px;margin-bottom:10px;}
+  .input-row{display:flex;gap:10px;margin-top:10px;}
+  input.text{flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--white);}
+  .btn{padding:10px 14px;border-radius:8px;border:0;font-weight:700;cursor:pointer;}
+  .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#000;}
+  .result{margin-top:10px;padding:8px;border-radius:8px;font-weight:600;display:none;text-align:center;}
+  .result.success{background:rgba(34,197,94,0.08);color:#9ef1d4;}
+  .result.error{background:rgba(255,80,80,0.06);color:#ff8b8b;}
+
+  /* Mobile adjustments only */
+  @media (max-width: 768px) {
+    .wrap {
+      padding: 10px;
+      align-items: center;
+    }
+    .card {
+      grid-template-columns: 1fr;
+      margin: auto;
+      max-width: 100%;
+      width: 100%;
+    }
+    .hero {
+      padding: 10px;
+    }
+    #bgCanvas {
+      width: 100vw;
+      height: 100vh;
+    }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="wrap">
+  <div class="card">
+    <div class="hero">
+      <div class="logo-wrap" id="logoWrap">
+        <img src="1000021744.png" alt="VasuOGX Logo">
+      </div>
+      <div class="title">VASUOGX</div>
+      <div class="sub">Gaming • Redeem Exclusive Codes</div>
+      <div class="socials">
+        <a href="https://www.youtube.com/channel/UC9aN9PhhCOZNSm6M8WCT1ZA" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
+        <a href="https://www.instagram.com/vasuogx" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+      </div>
+    </div>
+
+    <div class="redeem">
+      <div class="label">Redeem Code</div>
+      <div class="desc">First-time users only. One-time per browser/device.</div>
+      <div class="input-row">
+        <input id="codeInput" class="text" placeholder="Enter coupon code">
+        <button class="btn primary" id="redeemBtn">Redeem</button>
+      </div>
+      <div id="result" class="result"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Background glyph effect */
+const canvas=document.getElementById('bgCanvas'),ctx=canvas.getContext('2d');
+let W,H;
+const particles=[],glyphs="01VASU50*#@".split('');
+
+/* Responsive resize */
+function resizeCanvas() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+for(let i=0;i<100;i++){
+  particles.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2,vy:Math.random()*0.5+0.2});
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='rgba(255,215,0,0.05)';
+  ctx.font='14px monospace';
+  particles.forEach(p=>{
+    p.y+=p.vy;
+    if(p.y>H)p.y=0;
+    ctx.fillText(glyphs[Math.floor(Math.random()*glyphs.length)],p.x,p.y);
+  });
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* Fix for mobile tab visibility */
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) draw();
+});
+
+/* Redeem logic */
+const VALID_CODE = "VASU50";
+document.getElementById('redeemBtn').onclick = () => {
+  const code = document.getElementById('codeInput').value.trim().toUpperCase();
+  const res = document.getElementById('result');
+  res.style.display = "block";
+
+  if (code === VALID_CODE) {
+    res.textContent = "⚠ Coupon already redeemed";
+    res.className = "result error";
+  } else {
+    res.textContent = "❌ Invalid coupon code.";
+    res.className = "result error";
+  }
+};
+
+/* Logo glow effect */
+function logoGlow(){
+  const logo=document.getElementById('logoWrap');
+  logo.style.boxShadow="0 0 40px var(--accent)";
+  setTimeout(()=>logo.style.boxShadow="0 0 30px rgba(0,0,0,0.6)",1000);
+}
+
+/* Particle burst from button position */
+function particleBurstFromButton(){
+  const btn=document.getElementById('redeemBtn');
+  const rect=btn.getBoundingClientRect();
+  const originX=rect.left+rect.width/2;
+  const originY=rect.top+rect.height/2;
+
+  const burstCanvas=document.createElement('canvas');
+  burstCanvas.width=W;burstCanvas.height=H;
+  burstCanvas.style.position="fixed";
+  burstCanvas.style.top=0;burstCanvas.style.left=0;
+  burstCanvas.style.pointerEvents="none";
+  document.body.appendChild(burstCanvas);
+  const bctx=burstCanvas.getContext('2d');
+  let parts=[];
+  for(let i=0;i<60;i++){
+    parts.push({x:originX,y:originY,dx:(Math.random()-0.5)*8,dy:(Math.random()-0.5)*8,r:Math.random()*3+2,life:60});
+  }
+  function animate(){
+    bctx.clearRect(0,0,W,H);
+    parts.forEach(p=>{
+      p.x+=p.dx;p.y+=p.dy;p.dy+=0.08;p.life--;
+      bctx.beginPath();
+      bctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      bctx.fillStyle="rgba(255,215,0,"+(p.life/60)+")";
+      bctx.fill();
+    });
+    parts=parts.filter(p=>p.life>0);
+    if(parts.length>0)requestAnimationFrame(animate);
+    else document.body.removeChild(burstCanvas);
+  }
+  animate();
+}
+</script>
+</body>
+</html>
